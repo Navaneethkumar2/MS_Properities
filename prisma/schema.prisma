@@ -1,0 +1,491 @@
+generator client {
+  provider = "prisma-client-js"
+  output = "../generated/client"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model Admin {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  role String @default("SUPER_ADMIN")
+  sessions Session[]
+}
+model Session {
+  tokenHash String @id
+  adminId String
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+model Branch {
+  id String @id @default(cuid())
+  name String
+  code String @unique
+  address String
+  city String
+  state String
+  postalCode String
+  country String @default("India")
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  ventures Venture[]
+  staff Staff[]
+  expenses Expense[]
+  paidCustomers Customer[]
+}
+model Venture {
+  branchId String?
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  id String @id @default(cuid())
+  name String
+  code String @unique
+  location String
+  description String @default("")
+  projectStatus ProjectStatus @default(ONGOING)
+  address String @default("")
+  position Int @default(0)
+  pricePerSqYard Decimal @default(0) @db.Decimal(14,2)
+  surveyNumbers String[] @default([])
+  videoUrls String[] @default([])
+  createdAt DateTime @default(now())
+  plots Plot[]
+  assets ProjectAsset[]
+  @@index([branchId])
+}
+enum ProjectStatus {
+  ONGOING
+  COMPLETED
+  UPCOMING
+}
+enum ProjectAssetKind {
+  PROJECT_IMAGE
+  PLAN_IMAGE
+  OTHER_IMAGE
+}
+model ProjectAsset {
+  id String @id @default(cuid())
+  ventureId String
+  venture Venture @relation(fields: [ventureId], references: [id], onDelete: Cascade)
+  kind ProjectAssetKind
+  name String
+  mime String
+  data Bytes
+  createdAt DateTime @default(now())
+  @@index([ventureId, kind])
+}
+enum PlotStatus {
+  AVAILABLE
+  BOOKED
+  BLOCKED
+  SOLD
+}
+model Plot {
+  id String @id @default(cuid())
+  ventureId String
+  venture Venture @relation(fields: [ventureId], references: [id], onDelete: Restrict)
+  number String
+  length Decimal @db.Decimal(10,2)
+  width Decimal @db.Decimal(10,2)
+  sizeSqYards Decimal? @db.Decimal(12,2)
+  pricePerSqYard Decimal? @db.Decimal(14,2)
+  north String
+  south String
+  east String
+  west String
+  price Decimal @db.Decimal(14,2)
+  status PlotStatus @default(AVAILABLE)
+  notes String @default("")
+  bookings Booking[]
+  createdAt DateTime @default(now())
+  @@unique([ventureId, number])
+  @@index([ventureId, status])
+}
+
+enum StaffRole {
+  BRANCH_MANAGER
+  AGENT
+}
+model Staff {
+  offers AgentOffer[]
+  commissionPayments AgentCommissionPayment[]
+  agentProfile AgentProfile?
+  agentDocuments AgentDocument[]
+  memberCode String @unique @default(cuid())
+  passwordHash String?
+  levelId String?
+  level HierarchyLevel? @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  managerId String?
+  manager Staff? @relation("Reporting", fields: [managerId], references: [id], onDelete: Restrict)
+  reports Staff[] @relation("Reporting")
+  sessions StaffSession[]
+  blocked Boolean @default(false)
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  phone String
+  role StaffRole
+  branchId String?
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@index([branchId, role])
+}
+
+enum AgentCommissionKind {
+  ADVANCE
+  SETTLEMENT
+}
+
+model AgentCommissionPayment {
+  id String @id @default(cuid())
+  agentId String
+  agent Staff @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  kind AgentCommissionKind
+  receiptId String @unique
+  paidDate DateTime @db.Date
+  advanceAmount Decimal @default(0) @db.Decimal(14,2)
+  directSaleCollection Decimal @default(0) @db.Decimal(14,2)
+  directSaleCommission Decimal @default(0) @db.Decimal(14,2)
+  underSaleCollection Decimal @default(0) @db.Decimal(14,2)
+  underSaleCommission Decimal @default(0) @db.Decimal(14,2)
+  totalCommission Decimal @default(0) @db.Decimal(14,2)
+  tds Decimal @default(0) @db.Decimal(14,2)
+  netCommission Decimal @default(0) @db.Decimal(14,2)
+  paidAmount Decimal @default(0) @db.Decimal(14,2)
+  balanceAmount Decimal @default(0) @db.Decimal(14,2)
+  fullSettlement Boolean @default(false)
+  paymentMethod String @default("")
+  chequeNumber String @default("")
+  bankName String @default("")
+  chequeDate DateTime? @db.Date
+  createdAt DateTime @default(now())
+  @@index([kind, paidDate])
+  @@index([agentId, paidDate])
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AgentDocumentKind {
+  PHOTO
+  APPLICATION
+  AADHAAR
+  PAN
+  BANK_PASSBOOK
+}
+
+model AgentProfile {
+  id String @id @default(cuid())
+  staffId String @unique
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  guardianName String
+  gender Gender
+  dateOfBirth DateTime @db.Date
+  joinDate DateTime @db.Date
+  address String @default("")
+  city String @default("")
+  instagramId String @default("")
+  panNumber String
+  accountNumber String
+  bankName String
+  ifscCode String
+  nomineeName String
+  nomineeRelation String
+  nomineeGender Gender
+  createdAt DateTime @default(now())
+}
+
+model AgentDocument {
+  id String @id @default(cuid())
+  staffId String
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  kind AgentDocumentKind
+  name String
+  mime String
+  data Bytes
+  createdAt DateTime @default(now())
+  @@unique([staffId, kind])
+}
+
+model MasterState {
+  id String @id @default(cuid())
+  name String @unique
+  active Boolean @default(true)
+}
+
+model AgentOffer {
+  id String @id @default(cuid())
+  agentId String
+  agent Staff @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  worth Decimal @db.Decimal(14,2)
+  givenDate DateTime @db.Date
+  active Boolean @default(true)
+  image Bytes?
+  imageMime String?
+  @@index([agentId])
+}
+
+enum ExpenseCategory {
+  RENT
+  SALARIES
+  UTILITIES
+  MARKETING
+  TRAVEL
+  MAINTENANCE
+  OFFICE_SUPPLIES
+  OTHER
+}
+enum ExpenseStatus {
+  PAID
+  PENDING
+}
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CARD
+  CHEQUE
+  OTHER
+}
+model Expense {
+  approval ApprovalStatus @default(APPROVED)
+  submittedBy String?
+  proofId String? @unique
+  proof Proof? @relation(fields: [proofId], references: [id], onDelete: Restrict)
+  reviewedBy String?
+  reviewedAt DateTime?
+  reviewNote String @default("")
+  id String @id @default(cuid())
+  branchId String
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  title String
+  category ExpenseCategory
+  amount Decimal @db.Decimal(14,2)
+  date DateTime @db.Date
+  payee String
+  status ExpenseStatus @default(PENDING)
+  paymentMethod PaymentMethod
+  reference String @default("")
+  notes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([branchId, date])
+}
+
+model Customer {
+  code String @unique @default(cuid())
+  mobileKey String? @unique
+  id String @id @default(cuid())
+  name String
+  email String? @unique
+  phone String
+  guardianName String @default("")
+  gender Gender?
+  joinDate DateTime? @db.Date
+  dateOfBirth DateTime? @db.Date
+  paidBranchId String?
+  paidBranch Branch? @relation(fields: [paidBranchId], references: [id], onDelete: Restrict)
+  address1 String @default("")
+  address2 String @default("")
+  city String @default("")
+  state String @default("")
+  nomineeName String @default("")
+  nomineeRelation String @default("")
+  panNumber String @default("")
+  passwordHash String?
+  blocked Boolean @default(false)
+  createdAt DateTime @default(now())
+  sessions CustomerSession[]
+  bookings Booking[]
+  identityDocuments CustomerIdentityDocument[]
+  @@index([paidBranchId])
+}
+
+enum CustomerIdentityDocumentKind {
+  AADHAAR
+  PHOTO
+  APPLICATION
+}
+
+model CustomerIdentityDocument {
+  id String @id @default(cuid())
+  customerId String
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  kind CustomerIdentityDocumentKind
+  name String
+  mime String
+  data Bytes
+  createdAt DateTime @default(now())
+  @@unique([customerId, kind])
+}
+model CustomerSession {
+  tokenHash String @id
+  customerId String
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([customerId])
+}
+model Booking {
+  id String @id @default(cuid())
+  customerId String
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  plotId String
+  activePlotId String? @unique
+  rejected Boolean @default(false)
+  agentId String?
+  branchId String?
+  listedPrice Decimal? @db.Decimal(14,2)
+  discount Decimal @default(0) @db.Decimal(14,2)
+  soldAt DateTime?
+  soldBy String?
+  purchaseType PurchaseType @default(SETTLEMENT)
+  bookingAmount Decimal @default(0) @db.Decimal(14,2)
+  bookingPayMode PaymentMethod?
+  plot Plot @relation(fields: [plotId], references: [id], onDelete: Restrict)
+  agreedPrice Decimal @db.Decimal(14,2)
+  bookedAt DateTime @default(now())
+  payments Payment[]
+  customerDocuments CustomerDocument[]
+  registration RegistrationRecord?
+  @@index([customerId])
+}
+
+enum PurchaseType {
+  SETTLEMENT
+  INSTALLMENT
+}
+
+enum CustomerDocumentKind {
+  AGREEMENT_PAGE_1
+  AGREEMENT_PAGE_2
+  AGREEMENT_PAGE_3
+  REGISTRATION_RECEIPT
+  REGISTRATION_DOCUMENT
+}
+
+model CustomerDocument {
+  id String @id @default(cuid())
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  kind CustomerDocumentKind
+  name String
+  mime String
+  data Bytes
+  uploadedAt DateTime @default(now())
+  @@unique([bookingId, kind])
+}
+
+model RegistrationRecord {
+  id String @id @default(cuid())
+  bookingId String @unique
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  fee Decimal @db.Decimal(14,2)
+  method PaymentMethod
+  paidDate DateTime @db.Date
+  branchId String
+  passbookNumber String @default("")
+  documentNumber String @default("")
+  registrationDate DateTime? @db.Date
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Payment {
+  approval ApprovalStatus @default(APPROVED)
+  submittedBy String?
+  branchId String?
+  proofId String? @unique
+  proof Proof? @relation(fields: [proofId], references: [id], onDelete: Restrict)
+  initial Boolean @default(false)
+  reviewedBy String?
+  reviewedAt DateTime?
+  reviewNote String @default("")
+  id String @id @default(cuid())
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  amount Decimal @db.Decimal(14,2)
+  date DateTime @db.Date
+  method PaymentMethod
+  reference String
+  createdAt DateTime @default(now())
+  @@unique([bookingId, reference])
+  @@index([bookingId, date])
+}
+
+model PaymentArchive {
+  id String @id @default(cuid())
+  originalPaymentId String
+  replacementPaymentId String
+  bookingId String
+  amount Decimal @db.Decimal(14,2)
+  date DateTime @db.Date
+  method PaymentMethod
+  reference String
+  approval ApprovalStatus
+  initial Boolean @default(false)
+  proofName String?
+  proofMime String?
+  proofData Bytes?
+  reason String
+  archivedBy String
+  archivedAt DateTime @default(now())
+  @@index([bookingId, archivedAt])
+  @@index([originalPaymentId])
+}
+
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+model HierarchyLevel {
+  id String @id @default(cuid())
+  name String @unique
+  position Int
+  percentage Decimal? @db.Decimal(5,2)
+  gap Decimal? @db.Decimal(5,2)
+  active Boolean @default(true)
+  key String? @unique
+  members Staff[]
+}
+model StaffSession {
+  tokenHash String @id
+  staffId String
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([staffId])
+}
+model Proof {
+  id String @id @default(cuid())
+  name String
+  mime String
+  data Bytes
+  uploadedBy String
+  createdAt DateTime @default(now())
+  payment Payment?
+  expense Expense?
+}
+model AuditEvent {
+  id String @id @default(cuid())
+  actorKey String
+  actorName String
+  actorRole String
+  action String
+  targetId String
+  details String @default("")
+  createdAt DateTime @default(now())
+  @@index([targetId, createdAt])
+}
+model Notification {
+  id String @id @default(cuid())
+  recipientKey String
+  message String
+  href String @default("/operations")
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([recipientKey, readAt])
+}

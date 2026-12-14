@@ -1,0 +1,10 @@
+{
+  "sshHost": "your-production-server.example.com",
+  "sshUser": "your-ssh-user",
+  "sshPort": 22,
+  "identityFile": "",
+  "databaseHost": "127.0.0.1",
+  "databasePort": 5432,
+  "localDatabasePort": 55432,
+  "databaseUrl": "postgresql://LIVE_DB_USER:URL_ENCODED_PASSWORD@127.0.0.1:55432/mspropertieshyd_app?schema=public"
+}

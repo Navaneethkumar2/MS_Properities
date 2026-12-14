@@ -1,0 +1,4 @@
+ALTER TABLE "HierarchyLevel"
+  ADD COLUMN "percentage" DECIMAL(5,2),
+  ADD COLUMN "gap" DECIMAL(5,2),
+  ADD COLUMN "active" BOOLEAN NOT NULL DEFAULT true;

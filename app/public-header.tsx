@@ -1,0 +1,5 @@
+import Link from 'next/link';
+
+export default function PublicHeader({ active }: { active: 'home' | 'about' | 'projects' | 'gallery' | 'contact' }) {
+  return <header className="public-nav"><div className="public-nav-inner"><div className="public-brand"><Link href="/" className="public-logo"><img src="/marketing/nav-logo.webp" alt="MS Properties" /></Link><span className="public-brand-divider" /><div className="public-brand-name"><strong>MS PROPERTIES</strong><span>ASSOCIATES · TELANGANA</span></div></div><nav><Link className={active === 'home' ? 'active' : ''} href="/">Home</Link><Link className={active === 'about' ? 'active' : ''} href="/about">About</Link><Link className={active === 'projects' ? 'active' : ''} href="/portfolio">Projects</Link><Link className={active === 'gallery' ? 'active' : ''} href="/gallery">Gallery</Link><Link className={active === 'contact' ? 'active' : ''} href="/contact">Contact</Link></nav><div className="public-actions"><a className="public-phone" href="tel:+918341488183">☎ 8341488183</a><a className="public-button" href="https://wa.me/918341488183" target="_blank" rel="noreferrer">Book a Site Visit</a></div></div></header>;
+}

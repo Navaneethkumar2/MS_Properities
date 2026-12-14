@@ -1,0 +1,25 @@
+node_modules/
+.next/
+.local/
+generated/
+.env
+.env.*
+!.env.example
+designer.config.json
+designer-access.key
+*.tsbuildinfo
+.DS_Store
+
+# Deployment backups
+.deploy-backups/
+backups/
+
+# macOS metadata
+._*
+**/._*
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.heapsnapshot

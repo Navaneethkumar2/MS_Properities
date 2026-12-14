@@ -1,0 +1,3 @@
+export default function WhatsAppButton() {
+  return <a className="hero-whatsapp" href="https://wa.me/918341488183?text=Hello%20MS%20Properties" target="_blank" rel="noreferrer" aria-label="Chat with MS Properties on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4.1Z"/><path d="M8.2 7.8c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.2.7l-.6.7c-.2.2-.1.4 0 .6.7 1.3 1.7 2.3 3 2.9.2.1.4.1.6-.1l.8-1c.2-.2.4-.3.7-.2l1.8.9c.3.1.4.3.4.5 0 .3-.2 1.5-1.1 2-.8.5-1.8.6-3 .2-1.7-.5-3.2-1.5-4.4-2.7-1.4-1.4-2.4-3.1-2.7-4.5-.3-1.1.1-1.8.4-2.2Z"/></svg></a>;
+}
